@@ -1,0 +1,19 @@
+{
+  "name": "agentlock-monorepo",
+  "version": "1.0.0",
+  "description": "AgentLock: Private Policies. Verifiable AI Actions. Midnight Network Hackathon Entry.",
+  "scripts": {
+    "build:contract": "npx ts-node -O '{\"module\":\"CommonJS\"}' midnight/scripts/build.ts",
+    "test": "npx ts-node -O '{\"module\":\"CommonJS\"}' midnight/tests/agentlock.test.ts",
+    "dev": "cd apps/web && npm run dev",
+    "build": "npm run build:contract && cd apps/web && npm run build",
+    "lint": "cd apps/web && npx tsc --noEmit"
+  },
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "^0.19.0"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0"
+  }
+}

@@ -1,0 +1,51 @@
+name: AgentLock CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Compact CLI
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          echo "$HOME/.compact/bin" >> $GITHUB_PATH
+
+      - name: Download Compact Compiler
+        run: |
+          $HOME/.local/bin/compact update 0.34.0 || true
+
+      - name: Install Dependencies
+        run: |
+          npm install
+          cd apps/web && npm install
+
+      - name: Compile Compact Smart Contract
+        run: |
+          npm run build:contract
+
+      - name: Run Automated Test Suite
+        run: |
+          npm test
+
+      - name: Run Lint and Type Checking
+        run: |
+          npm run lint
+
+      - name: Build Next.js Application
+        run: |
+          cd apps/web && npm run build

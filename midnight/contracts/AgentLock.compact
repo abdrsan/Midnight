@@ -1,0 +1,40 @@
+pragma language_version >= 0.20;
+
+import CompactStandardLibrary;
+
+// Private witness function declarations
+// Witnesses execute locally off-chain to retrieve private policy bounds
+witness getSpendingLimit(): Uint<64>;
+witness isCategoryAllowed(categoryId: Uint<64>): Boolean;
+witness getDailyActionLimit(): Uint<64>;
+
+// Public Ledger State (stored on-chain)
+export ledger actionCounter: Uint<64>;
+export ledger lastVerifiedStatus: Boolean;
+
+// Zero-Knowledge Circuit for AI Action Permission Verification
+export circuit verifyAction(amount: Uint<64>, categoryId: Uint<64>, currentActionCount: Uint<64>): Boolean {
+    // 1. Fetch private user-defined policy rules via witness callbacks
+    const maxSpending = getSpendingLimit();
+    const categoryPermitted = isCategoryAllowed(categoryId);
+    const maxDailyActions = getDailyActionLimit();
+
+    // 2. Evaluate spending policy: amount must be <= maxSpending
+    const amountValid = amount <= maxSpending;
+
+    // 3. Evaluate action counter policy: current count must be < maxDailyActions
+    const countValid = currentActionCount < maxDailyActions;
+
+    // 4. Combined policy authorization decision
+    const isAuthorized = amountValid && categoryPermitted && countValid;
+
+    // 5. Selectively disclose authorization result
+    const isAuthDisclosed = disclose(isAuthorized);
+
+    // 6. Update ledger state: Increment actionCounter ONLY if action is authorized
+    const newCounter = isAuthDisclosed ? ((actionCounter + 1) as Uint<64>) : actionCounter;
+    actionCounter = newCounter;
+    lastVerifiedStatus = isAuthDisclosed;
+
+    return isAuthDisclosed;
+}

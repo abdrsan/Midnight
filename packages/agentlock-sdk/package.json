@@ -1,0 +1,14 @@
+{
+  "name": "@agentlock/sdk",
+  "version": "1.0.0",
+  "description": "Private Policies and Verifiable AI Actions SDK powered by Midnight ZK Smart Contracts",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
